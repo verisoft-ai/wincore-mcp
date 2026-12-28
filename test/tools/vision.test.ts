@@ -7,16 +7,18 @@ const { mockCreate, mockFetch, mockBedrockSend } = vi.hoisted(() => ({
 }));
 
 vi.mock('@anthropic-ai/sdk', () => ({
-    default: vi.fn().mockImplementation(() => ({
-        messages: { create: mockCreate },
-    })),
+    default: vi.fn().mockImplementation(function () {
+        return { messages: { create: mockCreate } };
+    }),
 }));
 
 vi.mock('@aws-sdk/client-bedrock-runtime', () => ({
-    BedrockRuntimeClient: vi.fn().mockImplementation(() => ({
-        send: mockBedrockSend,
-    })),
-    ConverseCommand: vi.fn().mockImplementation((input: unknown) => input),
+    BedrockRuntimeClient: vi.fn().mockImplementation(function () {
+        return { send: mockBedrockSend };
+    }),
+    ConverseCommand: vi.fn().mockImplementation(function (input: unknown) {
+        return input;
+    }),
 }));
 
 vi.stubGlobal('fetch', mockFetch);

@@ -1,11 +1,20 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import type { Client } from 'webdriver';
 import type { AppiumSession } from '../session.js';
 import { formatError } from '../errors.js';
 import { ELEMENT_KEY as W3C_ELEMENT_KEY } from '../constants.js';
 
 const elementIdSchema = z.string().min(1).describe('Element ID returned by find_element or get_window_element');
 const elementIdInput = { elementId: elementIdSchema };
+
+/**
+ * WebDriver "Switch To Frame". The client implements the command but leaves it out of its types.
+ * null selects the top-level document.
+ */
+function switchToFrame(driver: Client, id: number | Record<string, string> | null): Promise<void> {
+    return (driver as unknown as { switchToFrame(id: unknown): Promise<void> }).switchToFrame(id);
+}
 
 export function registerWindowTools(server: McpServer, session: AppiumSession): void {
     server.registerTool(
@@ -237,14 +246,20 @@ export function registerWindowTools(server: McpServer, session: AppiumSession): 
             try {
                 const driver = session.getDriver();
                 if (index !== undefined) {
-                    await driver.switchFrame(index as never);
+                    await switchToFrame(driver, index);
                 } else if (name !== undefined) {
-                    // switchFrame does not accept strings in WebDriver Classic — find the element first
-                    const frameEl = await driver.$(`//iframe[@name="${name}"]`)
-                        ?? await driver.$(`//frame[@name="${name}"]`);
-                    await driver.switchFrame(frameEl);
+                    // WebDriver Classic does not switch by name — find the element first. A missing
+                    // element comes back as an error object without an element key, not a rejection.
+                    let frameEl = await driver.findElement('xpath', `//iframe[@name="${name}"]`);
+                    if (!frameEl?.[W3C_ELEMENT_KEY]) {
+                        frameEl = await driver.findElement('xpath', `//frame[@name="${name}"]`);
+                    }
+                    if (!frameEl?.[W3C_ELEMENT_KEY]) {
+                        throw new Error(`No iframe or frame named "${name}" found`);
+                    }
+                    await switchToFrame(driver, frameEl);
                 } else if (elementId !== undefined) {
-                    await driver.switchFrame({ [W3C_ELEMENT_KEY]: elementId } as never);
+                    await switchToFrame(driver, { [W3C_ELEMENT_KEY]: elementId });
                 } else {
                     return { isError: true, content: [{ type: 'text' as const, text: 'Provide one of: index, name, or elementId' }] };
                 }
@@ -408,7 +423,7 @@ export function registerWindowTools(server: McpServer, session: AppiumSession): 
         async () => {
             try {
                 const driver = session.getDriver();
-                await driver.switchFrame(null);
+                await switchToFrame(driver, null);
                 return { content: [{ type: 'text' as const, text: 'Switched to default content' }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };

@@ -13,7 +13,7 @@ export function registerContextTools(server: McpServer, session: AppiumSession):
         async () => {
             try {
                 const driver = session.getDriver();
-                const context = await driver.getContext();
+                const context = await driver.getAppiumContext();
                 return { content: [{ type: 'text' as const, text: String(context) }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };
@@ -30,7 +30,7 @@ export function registerContextTools(server: McpServer, session: AppiumSession):
         async () => {
             try {
                 const driver = session.getDriver();
-                const result = await driver.execute('mobile: getContexts', [{}]);
+                const result = await driver.executeScript('mobile: getContexts', [{}]);
                 return { content: [{ type: 'text' as const, text: JSON.stringify(result) }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };
@@ -49,7 +49,7 @@ export function registerContextTools(server: McpServer, session: AppiumSession):
         async ({ name }) => {
             try {
                 const driver = session.getDriver();
-                await driver.switchContext(name);
+                await driver.switchAppiumContext(name);
                 return { content: [{ type: 'text' as const, text: `Switched to context: ${name}` }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };

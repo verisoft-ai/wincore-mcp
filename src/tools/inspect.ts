@@ -108,7 +108,6 @@ export function registerInspectTools(server: McpServer, session: AppiumSession):
         async ({ elementId }) => {
             try {
                 const driver = session.getDriver();
-                const el = await driver.$({ [ELEMENT_KEY]: elementId });
 
                 // Fetch all relevant UIA properties in parallel
                 const attrCatch = (attr: string) => (err: unknown) => {
@@ -116,11 +115,11 @@ export function registerInspectTools(server: McpServer, session: AppiumSession):
                     return null;
                 };
                 const [name, automationId, className, controlType, isEnabled] = await Promise.all([
-                    el.getAttribute('Name').catch(attrCatch('Name')),
-                    el.getAttribute('AutomationId').catch(attrCatch('AutomationId')),
-                    el.getAttribute('ClassName').catch(attrCatch('ClassName')),
-                    el.getAttribute('ControlType').catch(attrCatch('ControlType')),
-                    el.getAttribute('IsEnabled').catch(attrCatch('IsEnabled')),
+                    driver.getElementAttribute(elementId, 'Name').catch(attrCatch('Name')),
+                    driver.getElementAttribute(elementId, 'AutomationId').catch(attrCatch('AutomationId')),
+                    driver.getElementAttribute(elementId, 'ClassName').catch(attrCatch('ClassName')),
+                    driver.getElementAttribute(elementId, 'ControlType').catch(attrCatch('ControlType')),
+                    driver.getElementAttribute(elementId, 'IsEnabled').catch(attrCatch('IsEnabled')),
                 ]);
 
                 const props = {

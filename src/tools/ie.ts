@@ -3,6 +3,14 @@ import { z } from 'zod';
 import type { AppiumSession } from '../session.js';
 import { formatError } from '../errors.js';
 
+/** Accepts URLs typed without a scheme, e.g. "example.com". */
+function normalizeUrl(url: string): string {
+    for (const candidate of [url, `http://${url}`]) {
+        if (URL.canParse(candidate)) {return new URL(candidate).href;}
+    }
+    throw new Error(`Invalid URL: ${url}`);
+}
+
 export function registerIeTools(server: McpServer, session: AppiumSession): void {
     server.registerTool(
         'get_url',
@@ -37,7 +45,7 @@ export function registerIeTools(server: McpServer, session: AppiumSession): void
         async ({ url }) => {
             try {
                 const driver = session.getDriver();
-                await driver.url(url);
+                await driver.navigateTo(normalizeUrl(url));
                 return { content: [{ type: 'text' as const, text: `Navigated to: ${url}` }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };

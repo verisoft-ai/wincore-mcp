@@ -169,4 +169,43 @@ describe('window tools', () => {
             expect(result.isError).toBe(true);
         });
     });
+
+    describe('switch_to_frame', () => {
+        const KEY = 'element-6066-11e4-a52e-4f735466cecf';
+
+        it('switches by index', async () => {
+            const server = createMockServer();
+            const { session, mockBrowser } = createMockSession();
+            registerWindowTools(server, session);
+
+            await server.call('switch_to_frame', { index: 0 });
+
+            expect(mockBrowser.switchToFrame).toHaveBeenCalledWith(0);
+        });
+
+        it('falls back to <frame> when no <iframe> has the name', async () => {
+            const server = createMockServer();
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.findElement = vi.fn()
+                .mockResolvedValueOnce({ error: 'no such element' })
+                .mockResolvedValueOnce({ [KEY]: 'frame-1' });
+            registerWindowTools(server, session);
+
+            await server.call('switch_to_frame', { name: 'menu' });
+
+            expect(mockBrowser.switchToFrame).toHaveBeenCalledWith({ [KEY]: 'frame-1' });
+        });
+
+        it('returns isError when no frame has the name', async () => {
+            const server = createMockServer();
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.findElement = vi.fn().mockResolvedValue({ error: 'no such element' });
+            registerWindowTools(server, session);
+
+            const result = await server.call('switch_to_frame', { name: 'menu' }) as any;
+
+            expect(result.isError).toBe(true);
+            expect(mockBrowser.switchToFrame).not.toHaveBeenCalled();
+        });
+    });
 });

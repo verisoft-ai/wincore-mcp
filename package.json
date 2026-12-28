@@ -38,14 +38,14 @@
     "url": "https://github.com/verisoft-ai/wincore-mcp/issues"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "~0.82.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@aws-sdk/client-bedrock-runtime": "^3.1035.0",
     "@modelcontextprotocol/sdk": "^1.27.1",
     "@napi-rs/canvas": "^1.0.2",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "jszip": "3.10.1",
     "pngjs": "^7.0.0",
-    "webdriverio": "^9.0.0",
+    "webdriver": "^10.2.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -60,6 +60,6 @@
     "semantic-release": "^25.0.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.1",
-    "vitest": "^2.1.0"
+    "vitest": "^4.1.12"
   }
 }
