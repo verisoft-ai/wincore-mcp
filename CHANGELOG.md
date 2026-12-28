@@ -1,3 +1,9 @@
+## [2.1.1](https://github.com/verisoft-ai/wincore-mcp/compare/v2.1.0...v2.1.1) (2026-12-28)
+
+### Bug Fixes
+
+* remove vulnerable dependencies and enable Dependabot ([#10](https://github.com/verisoft-ai/wincore-mcp/issues/10)) ([4169e0e](https://github.com/verisoft-ai/wincore-mcp/commit/4169e0ebe472b29317ae780f1b3cc6ffafc87ed0))
+
 ## [2.1.0](https://github.com/verisoft-ai/wincore-mcp/compare/v2.0.1...v2.1.0) (2026-10-15)
 
 ### Features
