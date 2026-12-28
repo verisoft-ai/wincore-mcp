@@ -10,6 +10,7 @@ import { ELEMENT_KEY } from '../constants.js';
  * test/tools/extensions.test.ts checks this against the executeScript calls in src/tools.
  */
 export const COVERED_COMMANDS: Readonly<Record<string, string>> = {
+    'mobile: getContexts': 'get_contexts',
     'powerShell': 'execute_powershell',
     'windows: addToSelection': 'add_to_selection',
     'windows: allSelectedItems': 'get_all_selected_items',

@@ -3,28 +3,26 @@ import { registerInteractTools } from '../../src/tools/interact.js';
 import { createMockServer } from '../fixtures/server.js';
 import { createMockSession } from '../fixtures/session.js';
 
-const ELEMENT_KEY = 'element-6066-11e4-a52e-4f735466cecf';
 const ELEM_ID = 'abc-123';
 
 describe('interact tools', () => {
     describe('click_element', () => {
-        it('calls driver.$({elementKey: id}).click() and returns "clicked"', async () => {
+        it('calls driver.elementClick() and returns "clicked"', async () => {
             const server = createMockServer();
-            const { session, mockBrowser, mockElement } = createMockSession();
+            const { session, mockBrowser } = createMockSession();
             registerInteractTools(server, session);
 
             const result = await server.call('click_element', { elementId: ELEM_ID }) as any;
 
-            expect(mockBrowser.$).toHaveBeenCalledWith({ [ELEMENT_KEY]: ELEM_ID });
-            expect(mockElement.click).toHaveBeenCalled();
+            expect(mockBrowser.elementClick).toHaveBeenCalledWith(ELEM_ID);
             expect(result.content[0].text).toBe('clicked');
             expect(result.isError).toBeUndefined();
         });
 
         it('returns isError when click throws', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.click = vi.fn().mockRejectedValue(new Error('Element stale'));
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.elementClick = vi.fn().mockRejectedValue(new Error('Element stale'));
             registerInteractTools(server, session);
 
             const result = await server.call('click_element', { elementId: ELEM_ID }) as any;
@@ -35,22 +33,24 @@ describe('interact tools', () => {
     });
 
     describe('set_value', () => {
-        it('calls el.setValue() with the provided value', async () => {
+        it('calls elementClear then elementSendKeys with the provided value', async () => {
             const server = createMockServer();
-            const { session, mockBrowser, mockElement } = createMockSession();
+            const { session, mockBrowser } = createMockSession();
             registerInteractTools(server, session);
 
             const result = await server.call('set_value', { elementId: ELEM_ID, value: 'hello world' }) as any;
 
-            expect(mockBrowser.$).toHaveBeenCalledWith({ [ELEMENT_KEY]: ELEM_ID });
-            expect(mockElement.setValue).toHaveBeenCalledWith('hello world');
+            expect(mockBrowser.elementClear).toHaveBeenCalledWith(ELEM_ID);
+            expect(mockBrowser.elementSendKeys).toHaveBeenCalledWith(ELEM_ID, 'hello world');
+            expect(mockBrowser.elementClear.mock.invocationCallOrder[0])
+                .toBeLessThan(mockBrowser.elementSendKeys.mock.invocationCallOrder[0]);
             expect(result.content[0].text).toBe('value set');
         });
 
         it('returns isError on failure', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.setValue = vi.fn().mockRejectedValue(new Error('setValue failed'));
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.elementSendKeys = vi.fn().mockRejectedValue(new Error('elementSendKeys failed'));
             registerInteractTools(server, session);
 
             const result = await server.call('set_value', { elementId: ELEM_ID, value: 'x' }) as any;
@@ -60,22 +60,21 @@ describe('interact tools', () => {
     });
 
     describe('clear_element', () => {
-        it('calls el.clearValue() and returns "cleared"', async () => {
+        it('calls driver.elementClear() and returns "cleared"', async () => {
             const server = createMockServer();
-            const { session, mockBrowser, mockElement } = createMockSession();
+            const { session, mockBrowser } = createMockSession();
             registerInteractTools(server, session);
 
             const result = await server.call('clear_element', { elementId: ELEM_ID }) as any;
 
-            expect(mockBrowser.$).toHaveBeenCalledWith({ [ELEMENT_KEY]: ELEM_ID });
-            expect(mockElement.clearValue).toHaveBeenCalled();
+            expect(mockBrowser.elementClear).toHaveBeenCalledWith(ELEM_ID);
             expect(result.content[0].text).toBe('cleared');
         });
 
         it('returns isError on failure', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.clearValue = vi.fn().mockRejectedValue(new Error('clearValue failed'));
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.elementClear = vi.fn().mockRejectedValue(new Error('elementClear failed'));
             registerInteractTools(server, session);
 
             const result = await server.call('clear_element', { elementId: ELEM_ID }) as any;
@@ -85,22 +84,22 @@ describe('interact tools', () => {
     });
 
     describe('get_text', () => {
-        it('calls el.getText() and returns the text', async () => {
+        it('calls driver.getElementText() and returns the text', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.getText = vi.fn().mockResolvedValue('Hello World');
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.getElementText = vi.fn().mockResolvedValue('Hello World');
             registerInteractTools(server, session);
 
             const result = await server.call('get_text', { elementId: ELEM_ID }) as any;
 
-            expect(mockElement.getText).toHaveBeenCalled();
+            expect(mockBrowser.getElementText).toHaveBeenCalledWith(ELEM_ID);
             expect(result.content[0].text).toBe('Hello World');
         });
 
         it('returns isError on failure', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.getText = vi.fn().mockRejectedValue(new Error('getText failed'));
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.getElementText = vi.fn().mockRejectedValue(new Error('getElementText failed'));
             registerInteractTools(server, session);
 
             const result = await server.call('get_text', { elementId: ELEM_ID }) as any;
@@ -110,22 +109,22 @@ describe('interact tools', () => {
     });
 
     describe('get_attribute', () => {
-        it('calls el.getAttribute() with the attribute name and returns the value', async () => {
+        it('calls driver.getElementAttribute() with the attribute name and returns the value', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.getAttribute = vi.fn().mockResolvedValue('MyButton');
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.getElementAttribute = vi.fn().mockResolvedValue('MyButton');
             registerInteractTools(server, session);
 
             const result = await server.call('get_attribute', { elementId: ELEM_ID, attribute: 'Name' }) as any;
 
-            expect(mockElement.getAttribute).toHaveBeenCalledWith('Name');
+            expect(mockBrowser.getElementAttribute).toHaveBeenCalledWith(ELEM_ID, 'Name');
             expect(result.content[0].text).toBe('MyButton');
         });
 
         it('returns empty string when attribute value is null', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.getAttribute = vi.fn().mockResolvedValue(null);
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.getElementAttribute = vi.fn().mockResolvedValue(null);
             registerInteractTools(server, session);
 
             const result = await server.call('get_attribute', { elementId: ELEM_ID, attribute: 'AutomationId' }) as any;
@@ -135,22 +134,22 @@ describe('interact tools', () => {
     });
 
     describe('is_element_displayed', () => {
-        it('calls el.isDisplayed() and returns "true"', async () => {
+        it('calls driver.isElementDisplayed() and returns "true"', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.isDisplayed = vi.fn().mockResolvedValue(true);
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.isElementDisplayed = vi.fn().mockResolvedValue(true);
             registerInteractTools(server, session);
 
             const result = await server.call('is_element_displayed', { elementId: ELEM_ID }) as any;
 
-            expect(mockElement.isDisplayed).toHaveBeenCalled();
+            expect(mockBrowser.isElementDisplayed).toHaveBeenCalledWith(ELEM_ID);
             expect(result.content[0].text).toBe('true');
         });
 
         it('returns "false" when not displayed', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.isDisplayed = vi.fn().mockResolvedValue(false);
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.isElementDisplayed = vi.fn().mockResolvedValue(false);
             registerInteractTools(server, session);
 
             const result = await server.call('is_element_displayed', { elementId: ELEM_ID }) as any;
@@ -160,27 +159,41 @@ describe('interact tools', () => {
     });
 
     describe('is_element_enabled', () => {
-        it('calls el.isEnabled() and returns "true"', async () => {
+        it('calls driver.isElementEnabled() and returns "true"', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.isEnabled = vi.fn().mockResolvedValue(true);
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.isElementEnabled = vi.fn().mockResolvedValue(true);
             registerInteractTools(server, session);
 
             const result = await server.call('is_element_enabled', { elementId: ELEM_ID }) as any;
 
-            expect(mockElement.isEnabled).toHaveBeenCalled();
+            expect(mockBrowser.isElementEnabled).toHaveBeenCalledWith(ELEM_ID);
             expect(result.content[0].text).toBe('true');
         });
 
         it('returns isError on failure', async () => {
             const server = createMockServer();
-            const { session, mockElement } = createMockSession();
-            mockElement.isEnabled = vi.fn().mockRejectedValue(new Error('isEnabled failed'));
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.isElementEnabled = vi.fn().mockRejectedValue(new Error('isElementEnabled failed'));
             registerInteractTools(server, session);
 
             const result = await server.call('is_element_enabled', { elementId: ELEM_ID }) as any;
 
             expect(result.isError).toBe(true);
+        });
+    });
+
+    describe('is_element_selected', () => {
+        it('calls driver.isElementSelected() and returns the state', async () => {
+            const server = createMockServer();
+            const { session, mockBrowser } = createMockSession();
+            mockBrowser.isElementSelected = vi.fn().mockResolvedValue(false);
+            registerInteractTools(server, session);
+
+            const result = await server.call('is_element_selected', { elementId: ELEM_ID }) as any;
+
+            expect(mockBrowser.isElementSelected).toHaveBeenCalledWith(ELEM_ID);
+            expect(result.content[0].text).toBe('false');
         });
     });
 });

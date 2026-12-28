@@ -1,6 +1,6 @@
 import * as http from 'node:http';
-import { remote, attach } from 'webdriverio';
-import type { Browser } from 'webdriverio';
+import { WebDriver } from 'webdriver';
+import type { Client } from 'webdriver';
 import type { McpConfig } from './config.js';
 
 function checkAppiumReachable(host: string, port: number): Promise<boolean> {
@@ -61,7 +61,7 @@ export interface ExtensionsInfo {
 }
 
 export class AppiumSession {
-    private driver: Browser | null = null;
+    private driver: Client | null = null;
 
     constructor(private readonly appiumConfig: McpConfig) {}
 
@@ -99,7 +99,7 @@ export class AppiumSession {
         if (params.ieDriverServerPath !== undefined) {caps['appium:ieDriverServerPath'] = params.ieDriverServerPath;}
         caps['appium:newCommandTimeout'] = params.newSessionCommandTimeout ?? 3600;
 
-        this.driver = await remote({
+        this.driver = await WebDriver.newSession({
             hostname: this.appiumConfig.appiumHost,
             port: this.appiumConfig.appiumPort,
             path: '/',
@@ -107,7 +107,9 @@ export class AppiumSession {
             capabilities: caps as WebdriverIO.Capabilities,
         });
 
-        await this.driver.setTimeout({ implicit: params.implicitTimeout });
+        if (params.implicitTimeout !== undefined) {
+            await this.driver.setTimeouts(params.implicitTimeout);
+        }
         process.stderr.write('[MCP] Session created successfully\n');
     }
 
@@ -122,7 +124,16 @@ export class AppiumSession {
         }
 
         process.stderr.write(`[MCP] Attaching to existing session: ${sessionId}\n`);
-        this.driver = await attach({ sessionId, hostname, port, path: '/', logLevel: 'silent' });
+        // Typed as synchronous, but webdriver's CommonJS entry (which this build loads) returns a promise.
+        this.driver = await WebDriver.attachToSession({
+            sessionId,
+            hostname,
+            port,
+            path: '/',
+            logLevel: 'silent',
+            // The client binds Appium's own commands (contexts, orientation, files) based on these.
+            capabilities: { platformName: 'Windows', 'appium:automationName': 'Wincore' } as WebdriverIO.Capabilities,
+        });
         process.stderr.write('[MCP] Attached successfully\n');
     }
 
@@ -142,7 +153,7 @@ export class AppiumSession {
         return this.driver !== null;
     }
 
-    getDriver(): Browser {
+    getDriver(): Client {
         if (!this.driver) {throw new Error('No active session. Call create_session first.');}
         return this.driver;
     }
@@ -150,7 +161,7 @@ export class AppiumSession {
     /**
      * Appium's listExtensions (GET /session/:id/appium/extensions): the execute methods the
      * session's driver and its active plugins declare in their executeMethodMap. Called over
-     * raw HTTP because webdriverio only binds Appium protocol commands for some capabilities.
+     * raw HTTP because webdriver only binds Appium protocol commands for some capabilities.
      */
     async listExtensions(): Promise<ExtensionsInfo> {
         const { sessionId } = this.getDriver();

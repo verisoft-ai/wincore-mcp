@@ -1,0 +1,33 @@
+# Monthly version updates, minor and patch grouped into one PR per ecosystem.
+# Security fixes are separate: GitHub opens those PRs as soon as an advisory has
+# a fix (repository setting "Dependabot security updates").
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    # A new Appium major is a migration of its own, not a routine bump. This only
+    # affects version updates: security fixes are still proposed.
+    ignore:
+      - dependency-name: appium
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@appium/*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      github-actions-minor-patch:
+        update-types: [minor, patch]

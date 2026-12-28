@@ -2,7 +2,6 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { AppiumSession } from '../session.js';
 import { formatError } from '../errors.js';
-import { ELEMENT_KEY } from '../constants.js';
 
 const elementIdSchema = z.string().min(1).describe('Element ID returned by find_element');
 
@@ -17,8 +16,7 @@ export function registerInteractTools(server: McpServer, session: AppiumSession)
         async ({ elementId }) => {
             try {
                 const driver = session.getDriver();
-                const el = await driver.$({ [ELEMENT_KEY]: elementId });
-                await el.click();
+                await driver.elementClick(elementId);
                 return { content: [{ type: 'text' as const, text: 'clicked' }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };
@@ -39,8 +37,8 @@ export function registerInteractTools(server: McpServer, session: AppiumSession)
         async ({ elementId, value }) => {
             try {
                 const driver = session.getDriver();
-                const el = await driver.$({ [ELEMENT_KEY]: elementId });
-                await el.setValue(value);
+                await driver.elementClear(elementId);
+                await driver.elementSendKeys(elementId, value);
                 return { content: [{ type: 'text' as const, text: 'value set' }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };
@@ -58,8 +56,7 @@ export function registerInteractTools(server: McpServer, session: AppiumSession)
         async ({ elementId }) => {
             try {
                 const driver = session.getDriver();
-                const el = await driver.$({ [ELEMENT_KEY]: elementId });
-                await el.clearValue();
+                await driver.elementClear(elementId);
                 return { content: [{ type: 'text' as const, text: 'cleared' }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };
@@ -77,8 +74,7 @@ export function registerInteractTools(server: McpServer, session: AppiumSession)
         async ({ elementId }) => {
             try {
                 const driver = session.getDriver();
-                const el = await driver.$({ [ELEMENT_KEY]: elementId });
-                const text = await el.getText();
+                const text = await driver.getElementText(elementId);
                 return { content: [{ type: 'text' as const, text }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };
@@ -99,8 +95,7 @@ export function registerInteractTools(server: McpServer, session: AppiumSession)
         async ({ elementId, attribute }) => {
             try {
                 const driver = session.getDriver();
-                const el = await driver.$({ [ELEMENT_KEY]: elementId });
-                const value = await el.getAttribute(attribute);
+                const value = await driver.getElementAttribute(elementId, attribute);
                 return { content: [{ type: 'text' as const, text: String(value ?? '') }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };
@@ -118,8 +113,7 @@ export function registerInteractTools(server: McpServer, session: AppiumSession)
         async ({ elementId }) => {
             try {
                 const driver = session.getDriver();
-                const el = await driver.$({ [ELEMENT_KEY]: elementId });
-                const displayed = await el.isDisplayed();
+                const displayed = await driver.isElementDisplayed(elementId);
                 return { content: [{ type: 'text' as const, text: String(displayed) }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };
@@ -137,8 +131,7 @@ export function registerInteractTools(server: McpServer, session: AppiumSession)
         async ({ elementId }) => {
             try {
                 const driver = session.getDriver();
-                const el = await driver.$({ [ELEMENT_KEY]: elementId });
-                const enabled = await el.isEnabled();
+                const enabled = await driver.isElementEnabled(elementId);
                 return { content: [{ type: 'text' as const, text: String(enabled) }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };
@@ -156,8 +149,7 @@ export function registerInteractTools(server: McpServer, session: AppiumSession)
         async ({ elementId }) => {
             try {
                 const driver = session.getDriver();
-                const el = await driver.$({ [ELEMENT_KEY]: elementId });
-                const selected = await el.isSelected();
+                const selected = await driver.isElementSelected(elementId);
                 return { content: [{ type: 'text' as const, text: String(selected) }] };
             } catch (err) {
                 return { isError: true, content: [{ type: 'text' as const, text: formatError(err) }] };

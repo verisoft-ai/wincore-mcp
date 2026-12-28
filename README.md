@@ -6,6 +6,7 @@ Previously shipped as `desktop-driver-mcp` inside `appium-wincore-driver`; now s
 
 ## Prerequisites
 
+- Node.js 22.23.4+, 24.22.1+ or 26.12.1+ (the range the `webdriver` client supports)
 - An Appium server running with `appium-wincore-driver` installed:
 
 ```bash

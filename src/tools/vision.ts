@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import type { Browser } from 'webdriverio';
+import type { Client } from 'webdriver';
 import type { AppiumSession } from '../session.js';
 import { formatError } from '../errors.js';
 import { getPngDimensions } from '../util.js';
@@ -14,7 +14,7 @@ import {
     VisionError,
 } from '../vision-utils.js';
 
-async function buildCoordMapping(driver: Browser, ssW: number, ssH: number): Promise<CoordMapping | undefined> {
+async function buildCoordMapping(driver: Client, ssW: number, ssH: number): Promise<CoordMapping | undefined> {
     try {
         const rect = await driver.getWindowRect();
         const isRoot = rect.width > 10000;
